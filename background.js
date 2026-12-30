@@ -54,7 +54,7 @@ async function openGate(url, sender) {
     throw new Error("E_GO_URL");
   }
   if (
-    origin.origin !== "https://senpai-stream.living" ||
+    !/^https:\/\/senpai-stream\.[a-z0-9-]+$/.test(origin.origin) ||
     !origin.pathname.startsWith("/watch/") ||
     destination.origin !== origin.origin ||
     !/^\/go\/[a-zA-Z0-9_-]+$/.test(destination.pathname) ||
@@ -79,7 +79,7 @@ async function openGate(url, sender) {
           action: { type: "block" },
           condition: {
             tabIds: [tab.id],
-            excludedRequestDomains: ["senpai-stream.living"],
+            excludedRequestDomains: [origin.hostname],
             resourceTypes: [
               "main_frame",
               "sub_frame",
@@ -111,7 +111,7 @@ async function openGate(url, sender) {
           },
           condition: {
             tabIds: [tab.id],
-            urlFilter: "|https://senpai-stream.living/go/",
+            urlFilter: `|${origin.origin}/go/`,
             resourceTypes: ["main_frame"],
           },
         },

@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Sempai Stream NoAds",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Automatically submit the ad gate validations before playback.",
   "minimum_chrome_version": "111",
   "permissions": [
     "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://senpai-stream.living/*"
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -16,7 +16,10 @@
   "content_scripts": [
     {
       "matches": [
-        "https://senpai-stream.living/*"
+        "https://*/*"
+      ],
+      "include_globs": [
+        "https://senpai-stream.*/*"
       ],
       "js": [
         "bridge.js"
@@ -25,7 +28,10 @@
     },
     {
       "matches": [
-        "https://senpai-stream.living/*"
+        "https://*/*"
+      ],
+      "include_globs": [
+        "https://senpai-stream.*/*"
       ],
       "js": [
         "gate.js",
@@ -34,7 +40,7 @@
         "toast.js",
         "content.js"
       ],
-      "run_at": "document_idle",
+      "run_at": "document_end",
       "world": "MAIN"
     }
   ],
