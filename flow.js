@@ -2,6 +2,10 @@
   "use strict";
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  const MARGIN_MS = 50;
+  // Server-imposed delay between opening an ad and validating it.
+  let minSeconds = 1;
+
   function registerOpening(url) {
     return new Promise((resolve, reject) => {
       const id = crypto.randomUUID();
@@ -35,12 +39,19 @@
   function create(wire, root, diagnostics, active, report) {
     diagnostics.requests = [];
     const state = () => JSON.parse(wire.__instance.snapshotEncoded).data;
+    const hold = async (ms) => {
+      const until = Date.now() + ms;
+      while (active() && Date.now() < until)
+        await sleep(Math.min(200, until - Date.now()));
+    };
     return {
       $get: (key) => state()[key],
       async $call() {
         const link = root.querySelector("#adgate-continue");
         if (!link?.href) throw new Error("E_AD_LINK_MISSING");
         await registerOpening(link.href);
+        // Validating earlier always costs a rejected request plus a full wait.
+        await hold(minSeconds * 1000 + MARGIN_MS);
         if (!active()) return;
         for (let retry = 0; retry < 5 && active(); retry++) {
           const sent = state();
@@ -65,6 +76,7 @@
             /^[a-z_]{1,40}$/.test(result.reason)
               ? result.reason
               : null;
+          if (result?.min >= 0 && result.min <= 60) minSeconds = result.min;
           diagnostics.done = received.done;
           diagnostics.required = received.required;
           diagnostics.unlocked = received.unlocked;
@@ -78,9 +90,7 @@
               throw new Error("E_GATE_WAIT");
             record.waitSeconds = wait;
             report("running", `WAITING ${wait}s`);
-            const until = Date.now() + wait * 1000 + 400;
-            while (active() && Date.now() < until)
-              await sleep(Math.min(200, until - Date.now()));
+            await hold(wait * 1000 + MARGIN_MS);
             continue;
           }
           throw new Error(

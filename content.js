@@ -3,7 +3,7 @@
   if (window.__sempaiGateLoaded) return;
   window.__sempaiGateLoaded = true;
 
-  const VERSION = "1.5.2";
+  const VERSION = "1.6.0";
   const toast = window.SempaiToast;
   let enabled = true;
   let generation = 0;
